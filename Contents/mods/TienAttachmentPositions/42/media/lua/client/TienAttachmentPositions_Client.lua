@@ -297,16 +297,10 @@ local function onContextMenu(playerNum, context, items)
     if not point then return end
     if Core.NoteBody(player) then Core.ReapplyAll() end
     local option = context:addOption(getText("IGUI_TienAttachmentPositions_Menu"), player, Client.Open, item, base, point)
-    local reason
-    if not Core.Adjustable(point) then
-        reason = getText("IGUI_TienAttachmentPositions_Clothing")
-    elseif not Core.HasBodyPoint(point) then
-        reason = getText("IGUI_TienAttachmentPositions_NoPoint")
-    end
-    if reason then
+    if not Core.HasBodyPoint(point) then
         option.notAvailable = true
         local tooltip = ISWorldObjectContextMenu.addToolTip()
-        tooltip.description = reason
+        tooltip.description = getText("IGUI_TienAttachmentPositions_NoPoint")
         option.toolTip = tooltip
     end
 end

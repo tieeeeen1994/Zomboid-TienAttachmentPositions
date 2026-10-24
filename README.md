@@ -23,8 +23,8 @@ Move, turn and resize what hangs on your character, and every other player sees 
   option is hidden and *Adjust position* takes its place. Positions you set with Plysken's option are not used, so set
   them again with this one. Plysken's positions are saved on your own computer, so only you see them, and they move
   that spot on every character you see, not only on yours.
-- Two vanilla spots, the shoulder and ankle holsters, cannot be moved: the game hides them under some clothing by their
-  name, and moving them would stop that.
+- The shoulder and ankle holsters still hide under the clothing that hides them in the game (jackets and vests, pants
+  and long skirts) after you move them.
 - The window fits any font size.
 
 Build 42 only. Must be installed on the server and on every client. Safe to add to an existing save; removing it puts

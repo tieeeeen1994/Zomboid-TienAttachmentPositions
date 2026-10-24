@@ -215,9 +215,17 @@ notes if it is ever wanted again.
 
 ### Clothing-hidden points
 
-`ModelManager` hides an attached item when `ItemBodyLocation.get(ResourceLocation.of(attachmentName))` is a body
-location some worn item hides. Vanilla's `ShoulderHolster` and `AnkleHolster` points share their name with body
-locations; a copy (`shoulderholster@3`) would lose that, so those points are not adjustable (greyed with a reason).
+`ModelManager.shouldHideModel` (42.21) hides an attached item when `ItemBodyLocation.get(ResourceLocation.of(
+attachmentName))` is a location of the Human `BodyLocations` group that a worn item's location `isHideModel`s
+(`PopTemplateManager.isItemModelHidden`). Vanilla's `ShoulderHolster` (jackets, vests, robes) and `AnkleHolster`
+(pants, long dress / skirt) points share their name with body locations; a plain copy (`AnkleHolster@3`) would lose
+that. So their copies are named `TienAttachmentPositions:AnkleHolster@3` (`Core.ClonePoint`; `ItemBodyLocation.register`
+refuses the base namespace) and `hideLikeBase` registers that name as a body location, adds it to the group and
+`setHideModel`s it on every location that hides the original. Client / SP only. `RegistryReset.resetAll` (leaving a
+game, Lua reload) drops non-base registrations while the group keeps its `BodyLocation` (no remove in the API), so
+each world registers and adds a new one; the stale ones only show up in the debug clothing list of character
+creation. Until 0.1.10 those points were refused (a fixed "hidden by some clothing" reason, shown even with nothing
+worn over them).
 
 ### Plysken Attachments Reborn
 

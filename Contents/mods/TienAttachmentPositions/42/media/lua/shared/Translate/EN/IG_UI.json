@@ -22,6 +22,5 @@
     "IGUI_TienAttachmentPositions_CloseAsk": "This slot has changes you have not saved. Save them before closing?",
     "IGUI_TienAttachmentPositions_Discard": "Discard",
     "IGUI_TienAttachmentPositions_Cancel": "Cancel",
-    "IGUI_TienAttachmentPositions_Clothing": "This spot is hidden by some clothing, and moving it would stop that, so it stays where it is.",
     "IGUI_TienAttachmentPositions_NoPoint": "Your character's model has no point for this spot, so there is nothing to move."
 }

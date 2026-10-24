@@ -2,7 +2,7 @@ TienAttachmentPositions = TienAttachmentPositions or {}
 local Core = TienAttachmentPositions
 
 Core.MODULE = "TienAttachmentPositions"
-Core.VERSION = "0.1.10"
+Core.VERSION = "0.1.11"
 Core.MOVE = 0.5
 Core.TURN = 180
 Core.SIZE_MIN = 0.25
@@ -76,11 +76,43 @@ function Core.PointOf(loc)
 end
 
 function Core.Adjustable(point)
-    if type(point) ~= "string" or point == "" or point:find("@", 1, true) or point:find(":", 1, true) then
-        return false
+    return type(point) == "string" and point ~= "" and not point:find("@", 1, true) and not point:find(":", 1, true)
+end
+
+local function bodyLocationOf(name)
+    local ok, bodyLocation = pcall(function() return ItemBodyLocation.get(ResourceLocation.of(name)) end)
+    if ok then return bodyLocation end
+    return nil
+end
+
+-- A copy of a point named like a body location (AnkleHolster, ShoulderHolster) is itself registered as a body
+-- location (see hideLikeBase), which a name in the base namespace may not be.
+function Core.ClonePoint(point, ns)
+    if bodyLocationOf(point) then return Core.MODULE .. ":" .. Core.CloneName(point, ns) end
+    return Core.CloneName(point, ns)
+end
+
+-- ModelManager hides an attached item when ItemBodyLocation.get(ResourceLocation.of(point name)) is a location of the
+-- Human body group that a worn item hides (pants hide AnkleHolster, jackets ShoulderHolster). The copy gets the same:
+-- a body location of its own, hidden by every location that hides the original. Leaving a game clears registered
+-- locations (RegistryReset.resetAll), the group keeps its old entry, so a new world registers and adds it again.
+local function hideLikeBase(point, clonePoint)
+    if isServer() then return end
+    local base = bodyLocationOf(point)
+    local group = base and BodyLocations and BodyLocations.getGroup("Human")
+    if not group then return end
+    local ok, err = pcall(function()
+        local copy = bodyLocationOf(clonePoint) or ItemBodyLocation.register(clonePoint)
+        if group:getLocation(copy) then return end
+        group:getOrCreateLocation(copy)
+        for i = 0, group:size() - 1 do
+            local location = group:getLocationByIndex(i)
+            if location:isHideModel(base) then location:setHideModel(copy) end
+        end
+    end)
+    if not ok then
+        print("[TienAttachmentPositions] " .. clonePoint .. " shows under clothing that hides " .. point .. ": " .. tostring(err))
     end
-    local ok, bodyLocation = pcall(function() return ItemBodyLocation.get(ResourceLocation.of(point)) end)
-    return not (ok and bodyLocation ~= nil)
 end
 
 local function clampRound(x, lo, hi, default)
@@ -281,7 +313,7 @@ function Core.ApplyValues(ns, point, preview)
     else
         v = Core.ValuesFor(ns, point)
     end
-    local cloneId = Core.CloneName(point, ns)
+    local cloneId = Core.ClonePoint(point, ns)
     for _, script in ipairs(Core.ScriptsWith(point)) do
         local base = script:getAttachmentById(point)
         if base then
@@ -313,7 +345,8 @@ function Core.Register(ns, point)
     local list = group and Core.PointLocations(point)
     if not list then return false end
     local fresh = pointMapSize == group:size()
-    local cloneId = Core.CloneName(point, ns)
+    local cloneId = Core.ClonePoint(point, ns)
+    hideLikeBase(point, cloneId)
     for _, id in ipairs(list) do
         group:getOrCreateLocation(Core.CloneName(id, ns)):setAttachmentName(cloneId)
     end

@@ -124,7 +124,41 @@ ISHotbarAttachDefinition = {
 }
 
 ResourceLocation = { of = function(id) return { path = id:lower() } end }
-ItemBodyLocation = { get = function(rl) if rl.path == "shoulderholster" then return {} end return nil end }
+-- Body locations: a registry keyed by lowercase id (base ids without a namespace) and the Human group, where Jacket
+-- hides ShoulderHolster as in vanilla's BodyLocations.lua.
+M.bodyLocs = { shoulderholster = { name = "ShoulderHolster" }, jacket = { name = "Jacket" } }
+ItemBodyLocation = {
+    get = function(rl) return M.bodyLocs[rl.path] end,
+    register = function(id)
+        local path = id:lower()
+        if not path:find(":", 1, true) then error("Default namespace 'base:" .. path .. "' is not allowed!") end
+        if M.bodyLocs[path] then error("Tried to register duplicate object: " .. path) end
+        M.bodyLocs[path] = { name = id }
+        return M.bodyLocs[path]
+    end,
+}
+local function bodyLocation(id)
+    local l = { id = id, hides = {} }
+    function l:getId() return self.id end
+    function l:isHideModel(other) for _, h in ipairs(self.hides) do if h == other then return true end end return false end
+    function l:setHideModel(other) if not self:isHideModel(other) then table.insert(self.hides, other) end return self end
+    return l
+end
+M.bodyGroup = { locs = {} }
+local bodyGroup = M.bodyGroup
+function bodyGroup:size() return #self.locs end
+function bodyGroup:getLocationByIndex(i) return self.locs[i + 1] end
+function bodyGroup:getLocation(id) for _, l in ipairs(self.locs) do if l.id == id then return l end end return nil end
+function bodyGroup:getOrCreateLocation(id) local l = self:getLocation(id) if not l then l = bodyLocation(id) table.insert(self.locs, l) end return l end
+-- What ModelManager.shouldHideModel asks: is the point's name a group location that a worn location hides?
+function M.hiddenBy(pointName, wornId)
+    local loc = M.bodyLocs[pointName:lower()]
+    local worn = bodyGroup:getLocation(M.bodyLocs[wornId:lower()])
+    return loc ~= nil and bodyGroup:getLocation(loc) ~= nil and worn ~= nil and worn:isHideModel(loc)
+end
+bodyGroup:getOrCreateLocation(M.bodyLocs.shoulderholster)
+bodyGroup:getOrCreateLocation(M.bodyLocs.jacket):setHideModel(M.bodyLocs.shoulderholster)
+BodyLocations = { getGroup = function() return bodyGroup end }
 
 local index = {}
 IsoPlayer = { class = "IsoPlayerClass" }
