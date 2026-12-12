@@ -19,5 +19,7 @@ description=[*]The window fits any font size.
 description=[/list]
 description=
 description=Build 42 only. Must be installed on the server and on every client. Safe to add to an existing save; removing it puts every item back on its usual spot.
+description=
+description=[url=https://ko-fi.com/tieeeeen1994][img]https://i.imgur.com/30OK0zE.png[/img][/url]
 tags=Build 42;Interface;Multiplayer
 visibility=public
